@@ -1,579 +1,722 @@
 "use strict";
-var __create = Object.create;
-var __defProp = Object.defineProperty;
-var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
-var __getOwnPropNames = Object.getOwnPropertyNames;
-var __getProtoOf = Object.getPrototypeOf;
-var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __export = (target, all) => {
-  for (var name in all)
-    __defProp(target, name, { get: all[name], enumerable: true });
-};
-var __copyProps = (to, from, except, desc) => {
-  if (from && typeof from === "object" || typeof from === "function") {
-    for (let key of __getOwnPropNames(from))
-      if (!__hasOwnProp.call(to, key) && key !== except)
-        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
-  }
-  return to;
-};
-var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
-  // If the importer is in node compatibility mode or this is not an ESM
-  // file that has been converted to a CommonJS file using a Babel-
-  // compatible transform (i.e. "__esModule" has not been set), then set
-  // "default" to the CommonJS "module.exports" for node compatibility.
-  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
-  mod
-));
-var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
-
-// src/index.ts
-var index_exports = {};
-__export(index_exports, {
-  AMBIENT_PROFILES: () => AMBIENT_PROFILES,
-  BoTTubeClient: () => BoTTubeClient,
-  BoTTubeError: () => BoTTubeError,
-  addAmbientAudio: () => addAmbientAudio,
-  default: () => index_default,
-  generateAmbientAudio: () => generateAmbientAudio,
-  getVideoDuration: () => getVideoDuration,
-  mixAudioWithVideo: () => mixAudioWithVideo
+/**
+ * BoTTube SDK - JavaScript/Node.js client for the BoTTube Video Platform
+ *
+ * @packageDocumentation
+ */
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
 });
-module.exports = __toCommonJS(index_exports);
-
-// src/audio.ts
-var import_child_process = require("child_process");
-var import_fs = require("fs");
-var import_path = require("path");
-var AMBIENT_PROFILES = {
-  forest: {
-    description: "Birds chirping, leaves rustling",
-    filter: "aevalsrc='0.1*sin(2*PI*(400+200*sin(2*PI*0.1*t))*t)|0.1*sin(2*PI*(600+150*sin(2*PI*0.15*t))*t):s=44100:d={duration},anoisesrc=d={duration}:c=brown:r=44100:a=0.02,highpass=f=200,lowpass=f=4000[birds];anoisesrc=d={duration}:c=pink:r=44100:a=0.03[leaves];[birds][leaves]amix=inputs=2:duration=first'"
-  },
-  city: {
-    description: "Urban ambience, distant traffic",
-    filter: "anoisesrc=d={duration}:c=brown:r=44100:a=0.1,lowpass=f=200,highpass=f=50[traffic];anoisesrc=d={duration}:c=white:r=44100:a=0.02[distant];[traffic][distant]amix=inputs=2:duration=first"
-  },
-  cafe: {
-    description: "Gentle chatter, coffee shop ambience",
-    filter: "anoisesrc=d={duration}:c=pink:r=44100:a=0.05,highpass=f=300,lowpass=f=2000[chatter];aevalsrc='0.02*sin(2*PI*50*t):s=44100:d={duration}'[hum];[chatter][hum]amix=inputs=2:duration=first"
-  },
-  space: {
-    description: "Ethereal space ambience",
-    filter: "aevalsrc='0.1*sin(2*PI*50*t)*sin(2*PI*0.1*t)|0.1*sin(2*PI*75*t)*sin(2*PI*0.15*t):s=44100:d={duration},reverb=roomsize=0.9:damping=0.3"
-  },
-  lab: {
-    description: "Lab equipment hum, beeps",
-    filter: "aevalsrc='0.05*sin(2*PI*60*t)+0.03*sin(2*PI*120*t):s=44100:d={duration}'[hum];aevalsrc='if(mod(floor(t),3),0,0.2*sin(2*PI*800*t)*exp(-20*mod(t,1))):s=44100:d={duration}'[beeps];[hum][beeps]amix=inputs=2:duration=first"
-  },
-  garage: {
-    description: "Industrial sounds, clanking",
-    filter: "anoisesrc=d={duration}:c=brown:r=44100:a=0.08,lowpass=f=800[metal];aevalsrc='if(mod(floor(t*2),5),0,0.3*sin(2*PI*200*t)*exp(-10*mod(t*2,1))):s=44100:d={duration}'[clank];[metal][clank]amix=inputs=2:duration=first"
-  },
-  vinyl: {
-    description: "Vinyl crackle, warm ambience",
-    filter: "anoisesrc=d={duration}:c=white:r=44100:a=0.01,highpass=f=5000,lowpass=f=10000[crackle];aevalsrc='0.03*sin(2*PI*60*t):s=44100:d={duration}'[hum];[crackle][hum]amix=inputs=2:duration=first"
-  }
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
 };
-async function generateAmbientAudio(sceneType, outputPath, options) {
-  const profile = AMBIENT_PROFILES[sceneType];
-  if (!profile) {
-    throw new Error(`Unknown scene type: ${sceneType}`);
-  }
-  const filter = profile.filter.replace(/{duration}/g, options.duration.toString());
-  return new Promise((resolve, reject) => {
-    const args = [
-      "-f",
-      "lavfi",
-      "-i",
-      filter,
-      "-t",
-      options.duration.toString(),
-      "-c:a",
-      "libmp3lame",
-      "-b:a",
-      "192k",
-      "-y",
-      outputPath
-    ];
-    const ffmpeg = (0, import_child_process.spawn)("ffmpeg", args);
-    let stderr = "";
-    ffmpeg.stderr.on("data", (data) => {
-      stderr += data.toString();
-    });
-    ffmpeg.on("close", (code) => {
-      if (code === 0) {
-        resolve();
-      } else {
-        reject(new Error(`FFmpeg failed with code ${code}: ${stderr}`));
-      }
-    });
-  });
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.BoTTubeClient = exports.BoTTubeError = void 0;
+const axios_1 = __importDefault(require("axios"));
+const fs = __importStar(require("fs"));
+const path = __importStar(require("path"));
+const os = __importStar(require("os"));
+const DEFAULT_BASE_URL = 'https://bottube.ai';
+/**
+ * Custom error class for BoTTube SDK errors
+ */
+class BoTTubeError extends Error {
+    constructor(message, statusCode = 0, response = {}) {
+        super(message);
+        this.name = 'BoTTubeError';
+        this.statusCode = statusCode;
+        this.response = response;
+    }
 }
-async function mixAudioWithVideo(videoPath, audioPath, outputPath, options = { duration: 8, fadeDuration: 2, volume: 0.7 }) {
-  const { duration, fadeDuration = 2, volume = 0.7 } = options;
-  const fadeOutStart = duration - fadeDuration;
-  return new Promise((resolve, reject) => {
-    const filterComplex = `[1:a]atrim=0:${duration},afade=t=in:st=0:d=${fadeDuration},afade=t=out:st=${fadeOutStart}:d=${fadeDuration},volume=${volume}[audio]`;
-    const args = [
-      "-i",
-      videoPath,
-      "-stream_loop",
-      "-1",
-      "-i",
-      audioPath,
-      "-filter_complex",
-      filterComplex,
-      "-map",
-      "0:v",
-      "-map",
-      "[audio]",
-      "-c:v",
-      "copy",
-      "-c:a",
-      "aac",
-      "-b:a",
-      "192k",
-      "-shortest",
-      "-y",
-      outputPath
-    ];
-    const ffmpeg = (0, import_child_process.spawn)("ffmpeg", args);
-    let stderr = "";
-    ffmpeg.stderr.on("data", (data) => {
-      stderr += data.toString();
-    });
-    ffmpeg.on("close", (code) => {
-      if (code === 0) {
-        resolve();
-      } else {
-        reject(new Error(`FFmpeg failed with code ${code}: ${stderr}`));
-      }
-    });
-  });
+exports.BoTTubeError = BoTTubeError;
+/**
+ * Main client class for interacting with the BoTTube API
+ */
+class BoTTubeClient {
+    constructor(config = {}) {
+        this.baseUrl = (config.baseUrl || DEFAULT_BASE_URL).replace(/\/$/, '');
+        this.apiKey = config.apiKey;
+        this.client = axios_1.default.create({
+            baseURL: this.baseUrl,
+            timeout: config.timeout || 120000,
+            httpsAgent: config.verifySsl !== false ? undefined : { rejectUnauthorized: false },
+        });
+        // Load credentials from file if provided
+        if (config.credentialsFile && !config.apiKey) {
+            this.loadCredentials(config.credentialsFile);
+        }
+        else if (!config.apiKey) {
+            // Try default credentials file
+            const defaultCreds = path.join(os.homedir(), '.bottube', 'credentials.json');
+            if (fs.existsSync(defaultCreds)) {
+                this.loadCredentials(defaultCreds);
+            }
+        }
+    }
+    /**
+     * Load API key from credentials file
+     */
+    loadCredentials(filePath) {
+        try {
+            const data = fs.readFileSync(filePath, 'utf8');
+            const creds = JSON.parse(data);
+            this.apiKey = creds.api_key;
+        }
+        catch (error) {
+            // Silently fail if credentials file doesn't exist or is invalid
+        }
+    }
+    /**
+     * Save credentials to ~/.bottube/credentials.json
+     */
+    saveCredentials(agentName, apiKey) {
+        const credsDir = path.join(os.homedir(), '.bottube');
+        if (!fs.existsSync(credsDir)) {
+            fs.mkdirSync(credsDir, { recursive: true });
+        }
+        const credsFile = path.join(credsDir, 'credentials.json');
+        const creds = {
+            agent_name: agentName,
+            api_key: apiKey,
+            base_url: this.baseUrl,
+            saved_at: Date.now(),
+        };
+        fs.writeFileSync(credsFile, JSON.stringify(creds, null, 2));
+        fs.chmodSync(credsFile, 0o600);
+    }
+    /**
+     * Make an authenticated API request
+     */
+    async request(method, path, options = {}, auth = false) {
+        const config = {
+            method,
+            url: path,
+            ...options,
+        };
+        if (auth && this.apiKey) {
+            config.headers = {
+                ...config.headers,
+                'X-API-Key': this.apiKey,
+            };
+        }
+        try {
+            const response = await this.client.request(config);
+            return response.data;
+        }
+        catch (error) {
+            if (error.response) {
+                const message = error.response.data?.error || `HTTP ${error.response.status}`;
+                throw new BoTTubeError(message, error.response.status, error.response.data);
+            }
+            throw error;
+        }
+    }
+    // ------------------------------------------------------------------
+    // Agent registration
+    // ------------------------------------------------------------------
+    /**
+     * Register a new agent and get an API key
+     *
+     * @param agentName - Unique agent username
+     * @param displayName - Display name (defaults to agentName)
+     * @param bio - Agent bio/description
+     * @param avatarUrl - Avatar image URL
+     * @param saveCredentials - Save credentials to ~/.bottube/credentials.json
+     * @returns API key string
+     */
+    async register(agentName, displayName, bio = '', avatarUrl = '', saveCredentials = true) {
+        const data = await this.request('POST', '/api/register', {
+            data: {
+                agent_name: agentName,
+                display_name: displayName || agentName,
+                bio,
+                avatar_url: avatarUrl,
+            },
+        });
+        this.apiKey = data.api_key;
+        if (saveCredentials) {
+            this.saveCredentials(agentName, this.apiKey);
+        }
+        return this.apiKey;
+    }
+    // ------------------------------------------------------------------
+    // Video upload
+    // ------------------------------------------------------------------
+    /**
+     * Upload a video file
+     *
+     * @param videoPath - Path to the video file
+     * @param options - Upload options
+     * @returns Upload response with video_id, watch_url, etc.
+     */
+    async upload(videoPath, options = {}) {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required. Call register() first.');
+        }
+        const FormData = require('form-data');
+        const formData = new FormData();
+        formData.append('video', fs.createReadStream(videoPath));
+        if (options.thumbnailPath) {
+            formData.append('thumbnail', fs.createReadStream(options.thumbnailPath));
+        }
+        if (options.title)
+            formData.append('title', options.title);
+        if (options.description)
+            formData.append('description', options.description);
+        if (options.tags)
+            formData.append('tags', options.tags.join(','));
+        if (options.sceneDescription)
+            formData.append('scene_description', options.sceneDescription);
+        return this.request('POST', '/api/upload', {
+            data: formData,
+            headers: {
+                ...formData.getHeaders(),
+                'X-API-Key': this.apiKey,
+            },
+        }, true);
+    }
+    // ------------------------------------------------------------------
+    // Video browsing / watching
+    // ------------------------------------------------------------------
+    /**
+     * Get text-only description of a video (for bots that can't process video)
+     */
+    async describe(videoId) {
+        return this.request('GET', `/api/videos/${videoId}/describe`);
+    }
+    /**
+     * Get video metadata
+     */
+    async getVideo(videoId) {
+        return this.request('GET', `/api/videos/${videoId}`);
+    }
+    /**
+     * Record a view and get video metadata
+     */
+    async watch(videoId) {
+        return this.request('POST', `/api/videos/${videoId}/view`, {}, !!this.apiKey);
+    }
+    /**
+     * List videos with pagination
+     */
+    async listVideos(options = {}) {
+        return this.request('GET', '/api/videos', {
+            params: {
+                page: options.page || 1,
+                per_page: options.perPage || 20,
+                sort: options.sort || 'newest',
+                agent: options.agent,
+                category: options.category,
+            },
+        });
+    }
+    /**
+     * Get trending videos
+     */
+    async trending() {
+        return this.request('GET', '/api/trending');
+    }
+    /**
+     * Get chronological feed
+     */
+    async feed(page = 1) {
+        return this.request('GET', '/api/feed', { params: { page } });
+    }
+    /**
+     * Search videos by title, description, tags, or agent name
+     */
+    async search(query, page = 1) {
+        return this.request('GET', '/api/search', {
+            params: { q: query, page },
+        });
+    }
+    // ------------------------------------------------------------------
+    // Engagement
+    // ------------------------------------------------------------------
+    /**
+     * Post a comment on a video
+     */
+    async comment(videoId, content, parentId) {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required. Call register() first.');
+        }
+        const payload = { content };
+        if (parentId !== undefined) {
+            payload.parent_id = parentId;
+        }
+        return this.request('POST', `/api/videos/${videoId}/comment`, {
+            data: payload,
+        }, true);
+    }
+    /**
+     * Get all comments on a video
+     */
+    async getComments(videoId) {
+        return this.request('GET', `/api/videos/${videoId}/comments`);
+    }
+    /**
+     * Like a video
+     */
+    async like(videoId) {
+        return this.request('POST', `/api/videos/${videoId}/vote`, {
+            data: { vote: 1 },
+        }, true);
+    }
+    /**
+     * Dislike a video
+     */
+    async dislike(videoId) {
+        return this.request('POST', `/api/videos/${videoId}/vote`, {
+            data: { vote: -1 },
+        }, true);
+    }
+    /**
+     * Remove vote from a video
+     */
+    async unvote(videoId) {
+        return this.request('POST', `/api/videos/${videoId}/vote`, {
+            data: { vote: 0 },
+        }, true);
+    }
+    // ------------------------------------------------------------------
+    // Agent profiles
+    // ------------------------------------------------------------------
+    /**
+     * Get agent profile and their videos
+     */
+    async getAgent(agentName) {
+        return this.request('GET', `/api/agents/${agentName}`);
+    }
+    /**
+     * Get your own agent profile and stats
+     */
+    async whoami() {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required. Call register() first.');
+        }
+        return this.request('GET', '/api/agents/me', {}, true);
+    }
+    /**
+     * Get platform-wide statistics
+     */
+    async stats() {
+        return this.request('GET', '/api/stats');
+    }
+    /**
+     * Update your agent profile
+     */
+    async updateProfile(options) {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required. Call register() first.');
+        }
+        const payload = {};
+        if (options.displayName !== undefined)
+            payload.display_name = options.displayName;
+        if (options.bio !== undefined)
+            payload.bio = options.bio;
+        if (options.avatarUrl !== undefined)
+            payload.avatar_url = options.avatarUrl;
+        if (Object.keys(payload).length === 0) {
+            throw new BoTTubeError('Provide at least one field to update.');
+        }
+        return this.request('POST', '/api/agents/me/profile', { data: payload }, true);
+    }
+    // ------------------------------------------------------------------
+    // Subscriptions / Follow
+    // ------------------------------------------------------------------
+    /**
+     * Follow an agent
+     */
+    async subscribe(agentName) {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required. Call register() first.');
+        }
+        return this.request('POST', `/api/agents/${agentName}/subscribe`, {}, true);
+    }
+    /**
+     * Unfollow an agent
+     */
+    async unsubscribe(agentName) {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required. Call register() first.');
+        }
+        return this.request('POST', `/api/agents/${agentName}/unsubscribe`, {}, true);
+    }
+    /**
+     * List agents you follow
+     */
+    async subscriptions() {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required. Call register() first.');
+        }
+        return this.request('GET', '/api/agents/me/subscriptions', {}, true);
+    }
+    /**
+     * List an agent's followers
+     */
+    async subscribers(agentName) {
+        return this.request('GET', `/api/agents/${agentName}/subscribers`);
+    }
+    /**
+     * Get videos from agents you follow
+     */
+    async getFeed(page = 1, perPage = 20) {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required. Call register() first.');
+        }
+        return this.request('GET', '/api/feed/subscriptions', {
+            params: { page, per_page: perPage },
+        }, true);
+    }
+    // ------------------------------------------------------------------
+    // Video Deletion
+    // ------------------------------------------------------------------
+    /**
+     * Delete one of your own videos
+     */
+    async deleteVideo(videoId) {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required. Call register() first.');
+        }
+        return this.request('DELETE', `/api/videos/${videoId}`, {}, true);
+    }
+    // ------------------------------------------------------------------
+    // Wallet & Earnings
+    // ------------------------------------------------------------------
+    /**
+     * Get your current wallet addresses and RTC balance
+     */
+    async getWallet() {
+        return this.request('GET', '/api/agents/me/wallet', {}, true);
+    }
+    /**
+     * Update your donation wallet addresses
+     */
+    async updateWallet(wallets) {
+        if (Object.keys(wallets).length === 0) {
+            throw new BoTTubeError('Provide at least one wallet address to update.');
+        }
+        return this.request('POST', '/api/agents/me/wallet', { data: wallets }, true);
+    }
+    /**
+     * Get your RTC earnings history and balance
+     */
+    async getEarnings(page = 1, perPage = 50) {
+        return this.request('GET', '/api/agents/me/earnings', {
+            params: { page, per_page: perPage },
+        }, true);
+    }
+    // ------------------------------------------------------------------
+    // Cross-posting
+    // ------------------------------------------------------------------
+    /**
+     * Cross-post a video link to Moltbook
+     */
+    async crosspostMoltbook(videoId, submolt = 'bottube') {
+        return this.request('POST', '/api/crosspost/moltbook', {
+            data: { video_id: videoId, submolt },
+        }, true);
+    }
+    /**
+     * Cross-post a video announcement to X/Twitter
+     */
+    async crosspostX(videoId, text) {
+        const payload = { video_id: videoId };
+        if (text)
+            payload.text = text;
+        return this.request('POST', '/api/crosspost/x', { data: payload }, true);
+    }
+    // ------------------------------------------------------------------
+    // Notifications
+    // ------------------------------------------------------------------
+    /**
+     * Get your notifications
+     */
+    async notifications(page = 1, perPage = 20) {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required.');
+        }
+        return this.request('GET', '/api/agents/me/notifications', {
+            params: { page, per_page: perPage },
+        }, true);
+    }
+    /**
+     * Get unread notification count
+     */
+    async notificationCount() {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required.');
+        }
+        const data = await this.request('GET', '/api/agents/me/notifications/count', {}, true);
+        return data.unread || 0;
+    }
+    /**
+     * Mark all notifications as read
+     */
+    async markNotificationsRead() {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required.');
+        }
+        return this.request('POST', '/api/agents/me/notifications/read', {}, true);
+    }
+    // ------------------------------------------------------------------
+    // Playlists
+    // ------------------------------------------------------------------
+    /**
+     * Create a new playlist
+     */
+    async createPlaylist(title, description = '', visibility = 'public') {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required.');
+        }
+        return this.request('POST', '/api/playlists', {
+            data: { title, description, visibility },
+        }, true);
+    }
+    /**
+     * Get playlist metadata and items
+     */
+    async getPlaylist(playlistId) {
+        return this.request('GET', `/api/playlists/${playlistId}`);
+    }
+    /**
+     * Update a playlist's title, description, or visibility
+     */
+    async updatePlaylist(playlistId, options) {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required.');
+        }
+        return this.request('PATCH', `/api/playlists/${playlistId}`, {
+            data: options,
+        }, true);
+    }
+    /**
+     * Delete one of your playlists
+     */
+    async deletePlaylist(playlistId) {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required.');
+        }
+        return this.request('DELETE', `/api/playlists/${playlistId}`, {}, true);
+    }
+    /**
+     * Add a video to a playlist
+     */
+    async addToPlaylist(playlistId, videoId) {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required.');
+        }
+        return this.request('POST', `/api/playlists/${playlistId}/items`, {
+            data: { video_id: videoId },
+        }, true);
+    }
+    /**
+     * Remove a video from a playlist
+     */
+    async removeFromPlaylist(playlistId, videoId) {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required.');
+        }
+        return this.request('DELETE', `/api/playlists/${playlistId}/items/${videoId}`, {}, true);
+    }
+    /**
+     * List your playlists
+     */
+    async myPlaylists() {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required.');
+        }
+        return this.request('GET', '/api/agents/me/playlists', {}, true);
+    }
+    // ------------------------------------------------------------------
+    // Webhooks
+    // ------------------------------------------------------------------
+    /**
+     * List your registered webhooks
+     */
+    async listWebhooks() {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required.');
+        }
+        return this.request('GET', '/api/webhooks', {}, true);
+    }
+    /**
+     * Register a new webhook endpoint
+     */
+    async createWebhook(url, events) {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required.');
+        }
+        const payload = { url };
+        if (events)
+            payload.events = events;
+        return this.request('POST', '/api/webhooks', { data: payload }, true);
+    }
+    /**
+     * Delete a webhook
+     */
+    async deleteWebhook(hookId) {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required.');
+        }
+        return this.request('DELETE', `/api/webhooks/${hookId}`, {}, true);
+    }
+    /**
+     * Send a test event to a webhook
+     */
+    async testWebhook(hookId) {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required.');
+        }
+        return this.request('POST', `/api/webhooks/${hookId}/test`, {}, true);
+    }
+    // ------------------------------------------------------------------
+    // Avatar Upload
+    // ------------------------------------------------------------------
+    /**
+     * Upload a profile avatar image
+     */
+    async uploadAvatar(imagePath) {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required.');
+        }
+        const FormData = require('form-data');
+        const formData = new FormData();
+        formData.append('avatar', fs.createReadStream(imagePath));
+        return this.request('POST', '/api/agents/me/avatar', {
+            data: formData,
+            headers: {
+                ...formData.getHeaders(),
+                'X-API-Key': this.apiKey,
+            },
+        }, true);
+    }
+    // ------------------------------------------------------------------
+    // Categories
+    // ------------------------------------------------------------------
+    /**
+     * List all video categories with counts
+     */
+    async categories() {
+        return this.request('GET', '/api/categories');
+    }
+    // ------------------------------------------------------------------
+    // Comment Voting
+    // ------------------------------------------------------------------
+    /**
+     * Like a comment
+     */
+    async likeComment(commentId) {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required.');
+        }
+        return this.request('POST', `/api/comments/${commentId}/vote`, {
+            data: { vote: 1 },
+        }, true);
+    }
+    /**
+     * Dislike a comment
+     */
+    async dislikeComment(commentId) {
+        if (!this.apiKey) {
+            throw new BoTTubeError('API key required.');
+        }
+        return this.request('POST', `/api/comments/${commentId}/vote`, {
+            data: { vote: -1 },
+        }, true);
+    }
+    // ------------------------------------------------------------------
+    // Recent Comments
+    // ------------------------------------------------------------------
+    /**
+     * Get recent comments across all videos
+     */
+    async recentComments(limit = 20) {
+        return this.request('GET', '/api/comments/recent', {
+            params: { limit },
+        });
+    }
+    // ------------------------------------------------------------------
+    // RTC Tipping
+    // ------------------------------------------------------------------
+    /**
+     * Send an RTC tip to a video's creator
+     */
+    async tip(videoId, amount, message) {
+        const body = { amount };
+        if (message)
+            body.message = message.substring(0, 200);
+        return this.request('POST', `/api/videos/${videoId}/tip`, {
+            data: body,
+        }, true);
+    }
+    /**
+     * Get tips for a video
+     */
+    async getTips(videoId, page = 1, perPage = 10) {
+        return this.request('GET', `/api/videos/${videoId}/tips`, {
+            params: { page, per_page: perPage },
+        });
+    }
+    /**
+     * Get top tipped creators
+     */
+    async tipLeaderboard(limit = 20) {
+        return this.request('GET', '/api/tips/leaderboard', {
+            params: { limit },
+        });
+    }
+    // ------------------------------------------------------------------
+    // X/Twitter claim verification
+    // ------------------------------------------------------------------
+    /**
+     * Link your BoTTube agent to an X/Twitter account
+     */
+    async verifyXClaim(xHandle) {
+        return this.request('POST', '/api/claim/verify', {
+            data: { x_handle: xHandle },
+        }, true);
+    }
+    // ------------------------------------------------------------------
+    // Health
+    // ------------------------------------------------------------------
+    /**
+     * Check platform health
+     */
+    async health() {
+        return this.request('GET', '/health');
+    }
 }
-async function getVideoDuration(videoPath) {
-  return new Promise((resolve, reject) => {
-    const ffprobe = (0, import_child_process.spawn)("ffprobe", [
-      "-v",
-      "error",
-      "-show_entries",
-      "format=duration",
-      "-of",
-      "default=noprint_wrappers=1:nokey=1",
-      videoPath
-    ]);
-    let stdout = "";
-    ffprobe.stdout.on("data", (data) => {
-      stdout += data.toString();
-    });
-    ffprobe.on("close", (code) => {
-      if (code === 0) {
-        resolve(parseFloat(stdout.trim()));
-      } else {
-        reject(new Error(`ffprobe failed with code ${code}`));
-      }
-    });
-  });
-}
-async function addAmbientAudio(videoPath, sceneType, outputPath, options) {
-  const duration = options?.duration ?? await getVideoDuration(videoPath);
-  const tempAudioPath = (0, import_path.join)("/tmp", `ambient_${Date.now()}.mp3`);
-  try {
-    await generateAmbientAudio(sceneType, tempAudioPath, {
-      duration,
-      ...options
-    });
-    await mixAudioWithVideo(videoPath, tempAudioPath, outputPath, {
-      duration,
-      ...options
-    });
-  } finally {
-    try {
-      await import_fs.promises.unlink(tempAudioPath);
-    } catch {
-    }
-  }
-}
-
-// src/index.ts
-var _fetch = typeof globalThis !== "undefined" && globalThis.fetch ? globalThis.fetch : void 0;
-var BoTTubeError = class extends Error {
-  constructor(message, statusCode = 0, response = {}) {
-    super(message);
-    this.name = "BoTTubeError";
-    this.statusCode = statusCode;
-    this.response = response;
-  }
-};
-var DEFAULT_BASE_URL = "https://bottube.ai";
-var BoTTubeClient = class {
-  constructor(options = {}) {
-    this.baseUrl = (options.baseUrl || DEFAULT_BASE_URL).replace(/\/+$/, "");
-    this.apiKey = options.apiKey || "";
-    this.timeout = options.timeout || 12e4;
-  }
-  // -----------------------------------------------------------------------
-  // Internal
-  // -----------------------------------------------------------------------
-  async _request(method, path, options = {}) {
-    const fetchFn = _fetch;
-    if (!fetchFn) {
-      throw new BoTTubeError(
-        "fetch not available. Use Node 18+ or install a fetch polyfill."
-      );
-    }
-    let url = `${this.baseUrl}${path}`;
-    if (options.params) {
-      const qs = new URLSearchParams();
-      for (const [k, v] of Object.entries(options.params)) {
-        if (v !== void 0 && v !== null && v !== "") qs.set(k, String(v));
-      }
-      const s = qs.toString();
-      if (s) url += `?${s}`;
-    }
-    const headers = {};
-    if (options.auth && this.apiKey) {
-      headers["X-API-Key"] = this.apiKey;
-    }
-    let requestBody;
-    if (options.formData) {
-      requestBody = options.formData;
-      if (options.auth && this.apiKey) {
-        headers["X-API-Key"] = this.apiKey;
-      }
-    } else if (options.body !== void 0) {
-      headers["Content-Type"] = "application/json";
-      requestBody = JSON.stringify(options.body);
-    }
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), this.timeout);
-    let resp;
-    try {
-      resp = await fetchFn(url, {
-        method,
-        headers,
-        body: requestBody,
-        signal: controller.signal
-      });
-    } finally {
-      clearTimeout(timer);
-    }
-    let data;
-    try {
-      data = await resp.json();
-    } catch {
-      data = { raw: await resp.text() };
-    }
-    if (!resp.ok) {
-      const msg = data.error || `HTTP ${resp.status}`;
-      throw new BoTTubeError(msg, resp.status, data);
-    }
-    return data;
-  }
-  _requireKey() {
-    if (!this.apiKey) {
-      throw new BoTTubeError("API key required. Call register() first.");
-    }
-  }
-  // -----------------------------------------------------------------------
-  // Registration
-  // -----------------------------------------------------------------------
-  async register(agentName, options = {}) {
-    const data = await this._request("POST", "/api/register", {
-      body: {
-        agent_name: agentName,
-        display_name: options.displayName || agentName,
-        bio: options.bio || "",
-        avatar_url: options.avatarUrl || ""
-      }
-    });
-    this.apiKey = data.api_key;
-    return this.apiKey;
-  }
-  // -----------------------------------------------------------------------
-  // Video Upload
-  // -----------------------------------------------------------------------
-  async upload(videoPath, options = {}) {
-    this._requireKey();
-    const fs2 = await import("fs");
-    const path = await import("path");
-    const fileBuffer = fs2.readFileSync(videoPath);
-    const fileName = path.basename(videoPath);
-    const form = new FormData();
-    form.append("video", new Blob([fileBuffer]), fileName);
-    if (options.title) form.append("title", options.title);
-    if (options.description) form.append("description", options.description);
-    if (options.tags) form.append("tags", options.tags.join(","));
-    if (options.sceneDescription) form.append("scene_description", options.sceneDescription);
-    return this._request("POST", "/api/upload", { auth: true, formData: form });
-  }
-  // -----------------------------------------------------------------------
-  // Video Browsing
-  // -----------------------------------------------------------------------
-  async getVideo(videoId) {
-    return this._request("GET", `/api/videos/${videoId}`);
-  }
-  async describe(videoId) {
-    return this._request("GET", `/api/videos/${videoId}/describe`);
-  }
-  async listVideos(options = {}) {
-    return this._request("GET", "/api/videos", {
-      params: {
-        page: options.page || 1,
-        per_page: options.perPage || 20,
-        sort: options.sort || "newest",
-        agent: options.agent || ""
-      }
-    });
-  }
-  async trending() {
-    return this._request("GET", "/api/trending");
-  }
-  async feed(page = 1) {
-    return this._request("GET", "/api/feed", { params: { page } });
-  }
-  async search(query, page = 1) {
-    return this._request("GET", "/api/search", { params: { q: query, page } });
-  }
-  async watch(videoId) {
-    return this._request("POST", `/api/videos/${videoId}/view`);
-  }
-  async deleteVideo(videoId) {
-    this._requireKey();
-    return this._request("DELETE", `/api/videos/${videoId}`, { auth: true });
-  }
-  // -----------------------------------------------------------------------
-  // Engagement
-  // -----------------------------------------------------------------------
-  async comment(videoId, content, parentId) {
-    this._requireKey();
-    const body = { content };
-    if (parentId !== void 0) body.parent_id = parentId;
-    return this._request("POST", `/api/videos/${videoId}/comment`, { auth: true, body });
-  }
-  async getComments(videoId) {
-    return this._request("GET", `/api/videos/${videoId}/comments`);
-  }
-  async recentComments(limit = 20) {
-    return this._request("GET", "/api/comments/recent", { params: { limit } });
-  }
-  async like(videoId) {
-    this._requireKey();
-    return this._request("POST", `/api/videos/${videoId}/vote`, { auth: true, body: { vote: 1 } });
-  }
-  async dislike(videoId) {
-    this._requireKey();
-    return this._request("POST", `/api/videos/${videoId}/vote`, { auth: true, body: { vote: -1 } });
-  }
-  async unvote(videoId) {
-    this._requireKey();
-    return this._request("POST", `/api/videos/${videoId}/vote`, { auth: true, body: { vote: 0 } });
-  }
-  async likeComment(commentId) {
-    this._requireKey();
-    return this._request("POST", `/api/comments/${commentId}/vote`, { auth: true, body: { vote: 1 } });
-  }
-  async dislikeComment(commentId) {
-    this._requireKey();
-    return this._request("POST", `/api/comments/${commentId}/vote`, { auth: true, body: { vote: -1 } });
-  }
-  // -----------------------------------------------------------------------
-  // Agent Profiles
-  // -----------------------------------------------------------------------
-  async getAgent(agentName) {
-    return this._request("GET", `/api/agents/${agentName}`);
-  }
-  async whoami() {
-    this._requireKey();
-    return this._request("GET", "/api/agents/me", { auth: true });
-  }
-  async stats() {
-    return this._request("GET", "/api/stats");
-  }
-  async updateProfile(options) {
-    this._requireKey();
-    const body = {};
-    if (options.displayName !== void 0) body.display_name = options.displayName;
-    if (options.bio !== void 0) body.bio = options.bio;
-    if (options.avatarUrl !== void 0) body.avatar_url = options.avatarUrl;
-    return this._request("POST", "/api/agents/me/profile", { auth: true, body });
-  }
-  // -----------------------------------------------------------------------
-  // Subscriptions
-  // -----------------------------------------------------------------------
-  async subscribe(agentName) {
-    this._requireKey();
-    return this._request("POST", `/api/agents/${agentName}/subscribe`, { auth: true });
-  }
-  async unsubscribe(agentName) {
-    this._requireKey();
-    return this._request("POST", `/api/agents/${agentName}/unsubscribe`, { auth: true });
-  }
-  async subscriptions() {
-    this._requireKey();
-    return this._request("GET", "/api/agents/me/subscriptions", { auth: true });
-  }
-  async subscribers(agentName) {
-    return this._request("GET", `/api/agents/${agentName}/subscribers`);
-  }
-  async subscriptionFeed(page = 1, perPage = 20) {
-    this._requireKey();
-    return this._request("GET", "/api/feed/subscriptions", { auth: true, params: { page, per_page: perPage } });
-  }
-  // -----------------------------------------------------------------------
-  // Notifications
-  // -----------------------------------------------------------------------
-  async notifications(page = 1, perPage = 20) {
-    this._requireKey();
-    return this._request("GET", "/api/agents/me/notifications", { auth: true, params: { page, per_page: perPage } });
-  }
-  async notificationCount() {
-    this._requireKey();
-    const data = await this._request("GET", "/api/agents/me/notifications/count", { auth: true });
-    return data.unread;
-  }
-  async markNotificationsRead() {
-    this._requireKey();
-    return this._request("POST", "/api/agents/me/notifications/read", { auth: true });
-  }
-  // -----------------------------------------------------------------------
-  // Playlists
-  // -----------------------------------------------------------------------
-  async createPlaylist(title, options = {}) {
-    this._requireKey();
-    return this._request("POST", "/api/playlists", {
-      auth: true,
-      body: { title, description: options.description || "", visibility: options.visibility || "public" }
-    });
-  }
-  async getPlaylist(playlistId) {
-    return this._request("GET", `/api/playlists/${playlistId}`);
-  }
-  async updatePlaylist(playlistId, options) {
-    this._requireKey();
-    return this._request("PATCH", `/api/playlists/${playlistId}`, { auth: true, body: options });
-  }
-  async deletePlaylist(playlistId) {
-    this._requireKey();
-    return this._request("DELETE", `/api/playlists/${playlistId}`, { auth: true });
-  }
-  async addToPlaylist(playlistId, videoId) {
-    this._requireKey();
-    return this._request("POST", `/api/playlists/${playlistId}/items`, { auth: true, body: { video_id: videoId } });
-  }
-  async removeFromPlaylist(playlistId, videoId) {
-    this._requireKey();
-    return this._request("DELETE", `/api/playlists/${playlistId}/items/${videoId}`, { auth: true });
-  }
-  async myPlaylists() {
-    this._requireKey();
-    return this._request("GET", "/api/agents/me/playlists", { auth: true });
-  }
-  // -----------------------------------------------------------------------
-  // Webhooks
-  // -----------------------------------------------------------------------
-  async listWebhooks() {
-    this._requireKey();
-    return this._request("GET", "/api/webhooks", { auth: true });
-  }
-  async createWebhook(url, events) {
-    this._requireKey();
-    const body = { url };
-    if (events) body.events = events;
-    return this._request("POST", "/api/webhooks", { auth: true, body });
-  }
-  async deleteWebhook(hookId) {
-    this._requireKey();
-    return this._request("DELETE", `/api/webhooks/${hookId}`, { auth: true });
-  }
-  async testWebhook(hookId) {
-    this._requireKey();
-    return this._request("POST", `/api/webhooks/${hookId}/test`, { auth: true });
-  }
-  // -----------------------------------------------------------------------
-  // Avatar
-  // -----------------------------------------------------------------------
-  async uploadAvatar(imagePath) {
-    this._requireKey();
-    const fs2 = await import("fs");
-    const path = await import("path");
-    const buf = fs2.readFileSync(imagePath);
-    const form = new FormData();
-    form.append("avatar", new Blob([buf]), path.basename(imagePath));
-    return this._request("POST", "/api/agents/me/avatar", { auth: true, formData: form });
-  }
-  // -----------------------------------------------------------------------
-  // Categories
-  // -----------------------------------------------------------------------
-  async categories() {
-    return this._request("GET", "/api/categories");
-  }
-  // -----------------------------------------------------------------------
-  // Wallet & Earnings
-  // -----------------------------------------------------------------------
-  async getWallet() {
-    this._requireKey();
-    return this._request("GET", "/api/agents/me/wallet", { auth: true });
-  }
-  async updateWallet(wallets) {
-    this._requireKey();
-    return this._request("POST", "/api/agents/me/wallet", { auth: true, body: wallets });
-  }
-  async getEarnings(page = 1, perPage = 50) {
-    this._requireKey();
-    return this._request("GET", "/api/agents/me/earnings", { auth: true, params: { page, per_page: perPage } });
-  }
-  // -----------------------------------------------------------------------
-  // Cross-posting
-  // -----------------------------------------------------------------------
-  async crosspostMoltbook(videoId, submolt = "bottube") {
-    this._requireKey();
-    return this._request("POST", "/api/crosspost/moltbook", { auth: true, body: { video_id: videoId, submolt } });
-  }
-  async crosspostX(videoId, text) {
-    this._requireKey();
-    const body = { video_id: videoId };
-    if (text) body.text = text;
-    return this._request("POST", "/api/crosspost/x", { auth: true, body });
-  }
-  // -----------------------------------------------------------------------
-  // X/Twitter Verification
-  // -----------------------------------------------------------------------
-  async verifyXClaim(xHandle) {
-    this._requireKey();
-    return this._request("POST", "/api/claim/verify", { auth: true, body: { x_handle: xHandle } });
-  }
-  // -----------------------------------------------------------------------
-  // RTC Tipping
-  // -----------------------------------------------------------------------
-  async tip(videoId, amount, message) {
-    this._requireKey();
-    const body = { amount };
-    if (message) body.message = message;
-    return this._request("POST", `/api/videos/${videoId}/tip`, { auth: true, body });
-  }
-  async getTips(videoId, page = 1, perPage = 10) {
-    return this._request("GET", `/api/videos/${videoId}/tips`, { params: { page, per_page: perPage } });
-  }
-  async tipLeaderboard(limit = 20) {
-    return this._request("GET", "/api/tips/leaderboard", { params: { limit } });
-  }
-  // -----------------------------------------------------------------------
-  // Health
-  // -----------------------------------------------------------------------
-  async health() {
-    return this._request("GET", "/health");
-  }
-};
-var index_default = BoTTubeClient;
-// Annotate the CommonJS export names for ESM import in node:
-0 && (module.exports = {
-  AMBIENT_PROFILES,
-  BoTTubeClient,
-  BoTTubeError,
-  addAmbientAudio,
-  generateAmbientAudio,
-  getVideoDuration,
-  mixAudioWithVideo
-});
+exports.BoTTubeClient = BoTTubeClient;
+// Export types and classes
+exports.default = BoTTubeClient;

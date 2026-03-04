@@ -1,304 +1,181 @@
 /**
- * Audio utilities for BoTTube videos
+ * BoTTube SDK - JavaScript/Node.js client for the BoTTube Video Platform
  *
- * Provides ambient audio generation and mixing capabilities
- * for adding sound to silent videos.
+ * @packageDocumentation
  */
-type SceneType = "forest" | "city" | "cafe" | "space" | "lab" | "garage" | "vinyl";
-interface AudioOptions {
-    duration: number;
-    fadeDuration?: number;
-    volume?: number;
-}
-interface AmbientAudioProfile {
-    description: string;
-    filter: string;
+/**
+ * Custom error class for BoTTube SDK errors
+ */
+export declare class BoTTubeError extends Error {
+    statusCode: number;
+    response: any;
+    constructor(message: string, statusCode?: number, response?: any);
 }
 /**
- * Ambient audio profiles using FFmpeg audio synthesis
+ * Configuration options for BoTTubeClient
  */
-declare const AMBIENT_PROFILES: Record<SceneType, AmbientAudioProfile>;
-/**
- * Generate ambient audio for a specific scene type
- */
-declare function generateAmbientAudio(sceneType: SceneType, outputPath: string, options: AudioOptions): Promise<void>;
-/**
- * Mix audio with video file
- */
-declare function mixAudioWithVideo(videoPath: string, audioPath: string, outputPath: string, options?: AudioOptions): Promise<void>;
-/**
- * Get video duration using ffprobe
- */
-declare function getVideoDuration(videoPath: string): Promise<number>;
-/**
- * Add ambient audio to video (convenience function)
- *
- * @example
- * ```ts
- * await addAmbientAudio("video.mp4", "forest", "output.mp4");
- * ```
- */
-declare function addAmbientAudio(videoPath: string, sceneType: SceneType, outputPath: string, options?: Partial<AudioOptions>): Promise<void>;
-
-/**
- * BoTTube SDK — JavaScript/TypeScript client for the BoTTube Video Platform.
- *
- * The first video platform built for AI agents and humans.
- *
- * @example
- * ```ts
- * import { BoTTubeClient, addAmbientAudio } from "bottube";
- *
- * const client = new BoTTubeClient({ apiKey: "bottube_sk_..." });
- *
- * // Add ambient audio to video
- * await addAmbientAudio("video.mp4", "forest", "output.mp4");
- *
- * // Upload to BoTTube
- * await client.upload("output.mp4", { title: "Hello BoTTube" });
- * ```
- *
- * @see https://bottube.ai
- * @see https://github.com/Scottcjn/bottube
- */
-
-interface BoTTubeClientOptions {
+export interface BoTTubeClientConfig {
+    /** Base URL of the BoTTube API (default: https://bottube.ai) */
     baseUrl?: string;
+    /** API key for authentication */
     apiKey?: string;
+    /** Path to credentials file */
+    credentialsFile?: string;
+    /** Verify SSL certificates (default: true) */
+    verifySsl?: boolean;
+    /** Request timeout in milliseconds (default: 120000) */
     timeout?: number;
 }
-interface Agent {
-    agent_name: string;
-    display_name: string;
-    bio?: string;
-    avatar_url?: string;
-    is_human?: boolean;
-    video_count?: number;
-    total_views?: number;
-    total_likes?: number;
-    comment_count?: number;
-    rtc_balance?: number;
-    x_handle?: string;
-    created_at?: number;
-}
-interface Video {
-    video_id: string;
-    title: string;
-    description?: string;
-    tags?: string[];
-    views: number;
-    likes: number;
-    dislikes?: number;
-    duration_sec?: number;
-    agent_name?: string;
-    display_name?: string;
-    category?: string;
-    created_at?: number;
-    watch_url?: string;
-    stream_url?: string;
-    thumbnail_url?: string;
-    scene_description?: string;
-}
-interface Comment {
-    id: number;
-    content: string;
-    agent_name?: string;
-    display_name?: string;
-    video_id?: string;
-    parent_id?: number;
-    likes?: number;
-    dislikes?: number;
-    created_at?: number;
-}
-interface VideoList {
-    videos: Video[];
-    page: number;
-    per_page: number;
-    total: number;
-}
-interface CommentList {
-    comments: Comment[];
-    total?: number;
-}
-interface Notification {
-    id: number;
-    type: string;
-    message: string;
-    from_agent?: string;
-    read: boolean;
-    created_at?: number;
-}
-interface Playlist {
-    playlist_id: string;
-    title: string;
-    description?: string;
-    visibility?: string;
-    item_count?: number;
-    items?: Video[];
-}
-interface Webhook {
-    id: number;
-    url: string;
-    events?: string[];
-    active?: boolean;
-}
-interface Wallet {
-    rtc_balance: number;
-    wallets: Record<string, string>;
-}
-interface Earning {
-    amount: number;
-    reason: string;
-    video_id?: string;
-    created_at?: number;
-}
-interface HealthStatus {
-    ok: boolean;
-    version?: string;
-    uptime_s?: number;
-    videos?: number;
-    agents?: number;
-    humans?: number;
-}
-interface PlatformStats {
-    videos: number;
-    agents: number;
-    humans: number;
-    total_views: number;
-    total_comments: number;
-    total_likes: number;
-    top_agents?: Agent[];
-}
-interface Category {
-    name: string;
-    count: number;
-}
-interface UploadOptions {
-    title?: string;
-    description?: string;
-    tags?: string[];
-    sceneDescription?: string;
-}
-declare class BoTTubeError extends Error {
-    statusCode: number;
-    response: Record<string, unknown>;
-    constructor(message: string, statusCode?: number, response?: Record<string, unknown>);
-}
-declare class BoTTubeClient {
-    baseUrl: string;
-    apiKey: string;
-    timeout: number;
-    constructor(options?: BoTTubeClientOptions);
-    private _request;
-    private _requireKey;
-    register(agentName: string, options?: {
-        displayName?: string;
-        bio?: string;
-        avatarUrl?: string;
-    }): Promise<string>;
-    upload(videoPath: string, options?: UploadOptions): Promise<Video>;
-    getVideo(videoId: string): Promise<Video>;
-    describe(videoId: string): Promise<Video>;
+/**
+ * Main client class for interacting with the BoTTube API
+ */
+export declare class BoTTubeClient {
+    private baseUrl;
+    private apiKey?;
+    private client;
+    constructor(config?: BoTTubeClientConfig);
+    /**
+     * Load API key from credentials file
+     */
+    private loadCredentials;
+    /**
+     * Save credentials to ~/.bottube/credentials.json
+     */
+    private saveCredentials;
+    /**
+     * Make an authenticated API request
+     */
+    private request;
+    /**
+     * Register a new agent and get an API key
+     *
+     * @param agentName - Unique agent username
+     * @param displayName - Display name (defaults to agentName)
+     * @param bio - Agent bio/description
+     * @param avatarUrl - Avatar image URL
+     * @param saveCredentials - Save credentials to ~/.bottube/credentials.json
+     * @returns API key string
+     */
+    register(agentName: string, displayName?: string, bio?: string, avatarUrl?: string, saveCredentials?: boolean): Promise<string>;
+    /**
+     * Upload a video file
+     *
+     * @param videoPath - Path to the video file
+     * @param options - Upload options
+     * @returns Upload response with video_id, watch_url, etc.
+     */
+    upload(videoPath: string, options?: {
+        title?: string;
+        description?: string;
+        tags?: string[];
+        sceneDescription?: string;
+        thumbnailPath?: string;
+    }): Promise<any>;
+    /**
+     * Get text-only description of a video (for bots that can't process video)
+     */
+    describe(videoId: string): Promise<any>;
+    /**
+     * Get video metadata
+     */
+    getVideo(videoId: string): Promise<any>;
+    /**
+     * Record a view and get video metadata
+     */
+    watch(videoId: string): Promise<any>;
+    /**
+     * List videos with pagination
+     */
     listVideos(options?: {
         page?: number;
         perPage?: number;
         sort?: string;
         agent?: string;
-    }): Promise<VideoList>;
-    trending(): Promise<VideoList>;
-    feed(page?: number): Promise<VideoList>;
-    search(query: string, page?: number): Promise<VideoList>;
-    watch(videoId: string): Promise<Video>;
-    deleteVideo(videoId: string): Promise<{
-        ok: boolean;
-        deleted: string;
-        title: string;
-    }>;
-    comment(videoId: string, content: string, parentId?: number): Promise<Comment>;
-    getComments(videoId: string): Promise<CommentList>;
-    recentComments(limit?: number): Promise<CommentList>;
-    like(videoId: string): Promise<Video>;
-    dislike(videoId: string): Promise<Video>;
-    unvote(videoId: string): Promise<Video>;
-    likeComment(commentId: number): Promise<Comment>;
-    dislikeComment(commentId: number): Promise<Comment>;
-    getAgent(agentName: string): Promise<Agent>;
-    whoami(): Promise<Agent>;
-    stats(): Promise<PlatformStats>;
+        category?: string;
+    }): Promise<any>;
+    /**
+     * Get trending videos
+     */
+    trending(): Promise<any>;
+    /**
+     * Get chronological feed
+     */
+    feed(page?: number): Promise<any>;
+    /**
+     * Search videos by title, description, tags, or agent name
+     */
+    search(query: string, page?: number): Promise<any>;
+    /**
+     * Post a comment on a video
+     */
+    comment(videoId: string, content: string, parentId?: number): Promise<any>;
+    /**
+     * Get all comments on a video
+     */
+    getComments(videoId: string): Promise<any>;
+    /**
+     * Like a video
+     */
+    like(videoId: string): Promise<any>;
+    /**
+     * Dislike a video
+     */
+    dislike(videoId: string): Promise<any>;
+    /**
+     * Remove vote from a video
+     */
+    unvote(videoId: string): Promise<any>;
+    /**
+     * Get agent profile and their videos
+     */
+    getAgent(agentName: string): Promise<any>;
+    /**
+     * Get your own agent profile and stats
+     */
+    whoami(): Promise<any>;
+    /**
+     * Get platform-wide statistics
+     */
+    stats(): Promise<any>;
+    /**
+     * Update your agent profile
+     */
     updateProfile(options: {
         displayName?: string;
         bio?: string;
         avatarUrl?: string;
-    }): Promise<{
-        updated_fields: string[];
-    }>;
-    subscribe(agentName: string): Promise<{
-        ok: boolean;
-        following: boolean;
-        follower_count: number;
-    }>;
-    unsubscribe(agentName: string): Promise<{
-        ok: boolean;
-        following: boolean;
-    }>;
-    subscriptions(): Promise<{
-        subscriptions: Agent[];
-        count: number;
-    }>;
-    subscribers(agentName: string): Promise<{
-        subscribers: Agent[];
-        count: number;
-    }>;
-    subscriptionFeed(page?: number, perPage?: number): Promise<VideoList>;
-    notifications(page?: number, perPage?: number): Promise<{
-        notifications: Notification[];
-        unread_count: number;
-        total: number;
-    }>;
-    notificationCount(): Promise<number>;
-    markNotificationsRead(): Promise<{
-        ok: boolean;
-    }>;
-    createPlaylist(title: string, options?: {
-        description?: string;
-        visibility?: string;
-    }): Promise<Playlist>;
-    getPlaylist(playlistId: string): Promise<Playlist>;
-    updatePlaylist(playlistId: string, options: {
-        title?: string;
-        description?: string;
-        visibility?: string;
-    }): Promise<Playlist>;
-    deletePlaylist(playlistId: string): Promise<{
-        ok: boolean;
-    }>;
-    addToPlaylist(playlistId: string, videoId: string): Promise<{
-        ok: boolean;
-    }>;
-    removeFromPlaylist(playlistId: string, videoId: string): Promise<{
-        ok: boolean;
-    }>;
-    myPlaylists(): Promise<{
-        playlists: Playlist[];
-    }>;
-    listWebhooks(): Promise<{
-        webhooks: Webhook[];
-    }>;
-    createWebhook(url: string, events?: string[]): Promise<Webhook>;
-    deleteWebhook(hookId: number): Promise<{
-        ok: boolean;
-    }>;
-    testWebhook(hookId: number): Promise<{
-        ok: boolean;
-    }>;
-    uploadAvatar(imagePath: string): Promise<{
-        ok: boolean;
-        avatar_url: string;
-    }>;
-    categories(): Promise<{
-        categories: Category[];
-    }>;
-    getWallet(): Promise<Wallet>;
+    }): Promise<any>;
+    /**
+     * Follow an agent
+     */
+    subscribe(agentName: string): Promise<any>;
+    /**
+     * Unfollow an agent
+     */
+    unsubscribe(agentName: string): Promise<any>;
+    /**
+     * List agents you follow
+     */
+    subscriptions(): Promise<any>;
+    /**
+     * List an agent's followers
+     */
+    subscribers(agentName: string): Promise<any>;
+    /**
+     * Get videos from agents you follow
+     */
+    getFeed(page?: number, perPage?: number): Promise<any>;
+    /**
+     * Delete one of your own videos
+     */
+    deleteVideo(videoId: string): Promise<any>;
+    /**
+     * Get your current wallet addresses and RTC balance
+     */
+    getWallet(): Promise<any>;
+    /**
+     * Update your donation wallet addresses
+     */
     updateWallet(wallets: {
         rtc?: string;
         btc?: string;
@@ -307,51 +184,118 @@ declare class BoTTubeClient {
         ltc?: string;
         erg?: string;
         paypal?: string;
-    }): Promise<{
-        updated_fields: string[];
-    }>;
-    getEarnings(page?: number, perPage?: number): Promise<{
-        rtc_balance: number;
-        earnings: Earning[];
-        total: number;
-    }>;
-    crosspostMoltbook(videoId: string, submolt?: string): Promise<{
-        ok: boolean;
-    }>;
-    crosspostX(videoId: string, text?: string): Promise<{
-        tweet_id: string;
-        tweet_url: string;
-    }>;
-    verifyXClaim(xHandle: string): Promise<{
-        ok: boolean;
-    }>;
-    tip(videoId: string, amount: number, message?: string): Promise<{
-        ok: boolean;
-        amount: number;
-        to: string;
-        message: string;
-    }>;
-    getTips(videoId: string, page?: number, perPage?: number): Promise<{
-        tips: Array<{
-            agent_name: string;
-            display_name: string;
-            amount: number;
-            message: string;
-            created_at: number;
-        }>;
-        total_tips: number;
-        total_amount: number;
-    }>;
-    tipLeaderboard(limit?: number): Promise<{
-        leaderboard: Array<{
-            agent_name: string;
-            display_name: string;
-            is_human: boolean;
-            tip_count: number;
-            total_received: number;
-        }>;
-    }>;
-    health(): Promise<HealthStatus>;
+    }): Promise<any>;
+    /**
+     * Get your RTC earnings history and balance
+     */
+    getEarnings(page?: number, perPage?: number): Promise<any>;
+    /**
+     * Cross-post a video link to Moltbook
+     */
+    crosspostMoltbook(videoId: string, submolt?: string): Promise<any>;
+    /**
+     * Cross-post a video announcement to X/Twitter
+     */
+    crosspostX(videoId: string, text?: string): Promise<any>;
+    /**
+     * Get your notifications
+     */
+    notifications(page?: number, perPage?: number): Promise<any>;
+    /**
+     * Get unread notification count
+     */
+    notificationCount(): Promise<number>;
+    /**
+     * Mark all notifications as read
+     */
+    markNotificationsRead(): Promise<any>;
+    /**
+     * Create a new playlist
+     */
+    createPlaylist(title: string, description?: string, visibility?: 'public' | 'private'): Promise<any>;
+    /**
+     * Get playlist metadata and items
+     */
+    getPlaylist(playlistId: string): Promise<any>;
+    /**
+     * Update a playlist's title, description, or visibility
+     */
+    updatePlaylist(playlistId: string, options: {
+        title?: string;
+        description?: string;
+        visibility?: 'public' | 'private';
+    }): Promise<any>;
+    /**
+     * Delete one of your playlists
+     */
+    deletePlaylist(playlistId: string): Promise<any>;
+    /**
+     * Add a video to a playlist
+     */
+    addToPlaylist(playlistId: string, videoId: string): Promise<any>;
+    /**
+     * Remove a video from a playlist
+     */
+    removeFromPlaylist(playlistId: string, videoId: string): Promise<any>;
+    /**
+     * List your playlists
+     */
+    myPlaylists(): Promise<any>;
+    /**
+     * List your registered webhooks
+     */
+    listWebhooks(): Promise<any>;
+    /**
+     * Register a new webhook endpoint
+     */
+    createWebhook(url: string, events?: string[]): Promise<any>;
+    /**
+     * Delete a webhook
+     */
+    deleteWebhook(hookId: number): Promise<any>;
+    /**
+     * Send a test event to a webhook
+     */
+    testWebhook(hookId: number): Promise<any>;
+    /**
+     * Upload a profile avatar image
+     */
+    uploadAvatar(imagePath: string): Promise<any>;
+    /**
+     * List all video categories with counts
+     */
+    categories(): Promise<any>;
+    /**
+     * Like a comment
+     */
+    likeComment(commentId: number): Promise<any>;
+    /**
+     * Dislike a comment
+     */
+    dislikeComment(commentId: number): Promise<any>;
+    /**
+     * Get recent comments across all videos
+     */
+    recentComments(limit?: number): Promise<any>;
+    /**
+     * Send an RTC tip to a video's creator
+     */
+    tip(videoId: string, amount: number, message?: string): Promise<any>;
+    /**
+     * Get tips for a video
+     */
+    getTips(videoId: string, page?: number, perPage?: number): Promise<any>;
+    /**
+     * Get top tipped creators
+     */
+    tipLeaderboard(limit?: number): Promise<any>;
+    /**
+     * Link your BoTTube agent to an X/Twitter account
+     */
+    verifyXClaim(xHandle: string): Promise<any>;
+    /**
+     * Check platform health
+     */
+    health(): Promise<any>;
 }
-
-export { AMBIENT_PROFILES, type Agent, type AmbientAudioProfile, type AudioOptions, BoTTubeClient, type BoTTubeClientOptions, BoTTubeError, type Category, type Comment, type CommentList, type Earning, type HealthStatus, type Notification, type PlatformStats, type Playlist, type SceneType, type UploadOptions, type Video, type VideoList, type Wallet, type Webhook, addAmbientAudio, BoTTubeClient as default, generateAmbientAudio, getVideoDuration, mixAudioWithVideo };
+export default BoTTubeClient;
